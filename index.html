@@ -1284,10 +1284,11 @@
       updateFlashButtons();
       progress.value = 0;
       log.textContent = "";
+      let port;
       let transport;
 
       try {
-        const port = await navigator.serial.requestPort();
+        port = await navigator.serial.requestPort();
         const { ESPLoader, Transport } = await import("https://unpkg.com/esptool-js@0.7.1/bundle.js");
         transport = new Transport(port);
         const terminal = {
@@ -1298,7 +1299,7 @@
         const loader = new ESPLoader({
           transport,
           baudrate: 921600,
-          romBaudrate: 921600,
+          romBaudrate: 115200,
           terminal,
           debugLogging: false,
           serialOptions: { bufferSize: 65536 },
@@ -1341,7 +1342,7 @@
           writeLog(retryHint);
         }
       } finally {
-        if (transport) {
+        if (transport && (port?.readable || port?.writable)) {
           try {
             await transport.disconnect();
           } catch (error) {
