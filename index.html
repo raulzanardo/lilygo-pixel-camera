@@ -1301,8 +1301,26 @@
           baudrate: 921600,
           romBaudrate: 115200,
           terminal,
-          debugLogging: false,
+          debugLogging: true,
           serialOptions: { bufferSize: 65536 },
+          resetConstructors: {
+            usbJTAGSerialReset: (serialTransport) => ({
+              async reset() {
+                await serialTransport.setRTS(false);
+                await serialTransport.setDTR(false);
+                await new Promise((resolve) => setTimeout(resolve, 100));
+                await serialTransport.setDTR(true);
+                await serialTransport.setRTS(false);
+                await new Promise((resolve) => setTimeout(resolve, 100));
+                await serialTransport.setRTS(true);
+                await serialTransport.setDTR(false);
+                await serialTransport.setRTS(true);
+                await new Promise((resolve) => setTimeout(resolve, 100));
+                await serialTransport.setDTR(false);
+                await serialTransport.setRTS(false);
+              },
+            }),
+          },
         });
 
         firmwareStatus.textContent = "CONNECTING TO CAMERA…";
