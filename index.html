@@ -1297,14 +1297,15 @@
         };
         const loader = new ESPLoader({
           transport,
-          baudrate: 115200,
+          baudrate: 921600,
+          romBaudrate: 921600,
           terminal,
           debugLogging: false,
           serialOptions: { bufferSize: 65536 },
         });
 
         firmwareStatus.textContent = "CONNECTING TO CAMERA…";
-        const chipName = await loader.main();
+        const chipName = await loader.main("default_reset");
         if (!/ESP32-S3/i.test(chipName)) {
           throw new Error(`Expected an ESP32-S3, but detected ${chipName}.`);
         }
@@ -1331,8 +1332,14 @@
         writeLog("Flash complete; device reset.");
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        firmwareStatus.textContent = `UPLOAD FAILED / ${message}`;
+        const retryHint = /Invalid head of packet|Failed to connect/i.test(message)
+          ? " Check that the selected port belongs to the camera and no other serial monitor is open, then retry."
+          : "";
+        firmwareStatus.textContent = `UPLOAD FAILED / ${message}${retryHint}`;
         writeLog(`Error: ${message}`);
+        if (retryHint) {
+          writeLog(retryHint);
+        }
       } finally {
         if (transport) {
           try {

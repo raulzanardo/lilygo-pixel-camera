@@ -190,7 +190,7 @@ Edit `platformio.ini` to adjust:
 2. Serve the repository root over localhost (for example, `python3 -m http.server 8000`) and open `http://localhost:8000/`.
 3. Connect the T-Display S3 Pro over USB, then select its serial port and flash from the page. Chrome or Edge is required.
 
-The page automatically loads the compiled `build/firmware_latest.bin` and updates the application at `0x10000`, preserving the existing bootloader, partition table, and stored photos. For a first-time installation, use PlatformIO's serial upload before using the browser updater.
+The page automatically loads the compiled `build/firmware_latest.bin` and updates the application at `0x10000`, preserving the existing bootloader, partition table, and stored photos. It uses the board's configured 921600 baud rate and automatic USB-Serial/JTAG reset. For a first-time installation, use PlatformIO's serial upload before using the browser updater.
 
 ## Usage
 
