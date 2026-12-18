@@ -1375,6 +1375,14 @@
           debugLogging: true,
           serialOptions: { bufferSize: 65536 },
           resetConstructors: {
+            hardReset: (serialTransport, usingUsbOtg) => ({
+              async reset() {
+                await serialTransport.setRTS(true);
+                await new Promise((resolve) => setTimeout(resolve, usingUsbOtg ? 200 : 100));
+                await serialTransport.setRTS(false);
+                await new Promise((resolve) => setTimeout(resolve, 200));
+              },
+            }),
             usbJTAGSerialReset: (serialTransport) => ({
               async reset() {
                 await serialTransport.setRTS(false);
