@@ -186,11 +186,11 @@ Edit `platformio.ini` to adjust:
 
 ### Browser Firmware Upload
 
-1. Build the project with PlatformIO so `build/firmware_latest.bin` is generated.
+1. Build the project with PlatformIO so the application and full-install images are exported into `build/`.
 2. Serve the repository root over localhost (for example, `python3 -m http.server 8000`) and open `http://localhost:8000/`.
-3. Connect the T-Display S3 Pro over USB, then select its serial port and flash from the page. Chrome or Edge is required.
+3. Connect the T-Display S3 Pro over USB, select its serial port, and flash from the page. Leave full install unchecked for an application-only update, or select it to also write the bootloader, partition table, and `boot_app0`. Chrome or Edge is required.
 
-The page automatically loads the compiled `build/firmware_latest.bin` and updates the application at `0x10000`, preserving the existing bootloader, partition table, and stored photos. It starts the ROM connection at 115200 baud and attempts to switch to the board's configured 921600 baud rate for flashing. If the browser cannot reopen the serial port at that rate, it retries at 115200 baud. It uses the automatic USB-Serial/JTAG reset. For a first-time installation, use PlatformIO's serial upload before using the browser updater.
+The page automatically loads the compiled images. Application-only updates write `firmware_latest.bin` at `0x10000`. Full installs write `bootloader_latest.bin` at `0x0000`, `partitions_latest.bin` at `0x8000`, `boot_app0_latest.bin` at `0xE000`, and the application at `0x10000`. Full install does not erase the whole flash, but changing the partition layout can make existing data unavailable. The uploader starts the ROM connection at 115200 baud and attempts to switch to 921600 for flashing, falling back to 115200 if needed. It uses the automatic USB-Serial/JTAG reset.
 
 ## Usage
 

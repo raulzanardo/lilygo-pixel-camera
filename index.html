@@ -587,6 +587,32 @@
       line-height: 2;
     }
 
+    .flash-full-install {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 12px;
+      color: var(--p8-yellow);
+      font-size: 8px;
+      line-height: 1.8;
+    }
+
+    .flash-full-install input {
+      flex: 0 0 auto;
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      accent-color: var(--p8-orange);
+    }
+
+    .flash-full-status {
+      margin-top: 6px;
+      color: var(--p8-grey);
+      font-size: 7px;
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
     .flash-console {
       align-self: center;
       padding: 12px;
@@ -1159,16 +1185,21 @@
             <div class="flash-instructions">
               <h3>FLASH IN 3 STEPS</h3>
               <ol>
-                <li>Build with PlatformIO so <code>build/firmware_latest.bin</code> exists.</li>
+                <li>Build with PlatformIO to export the firmware images into <code>build/</code>.</li>
                 <li>Open this page over HTTPS or localhost in Chrome or Edge.</li>
                 <li>Connect the camera over USB, select its serial port, and start.</li>
               </ol>
-              <p class="flash-message">This updates the application at <code>0x10000</code>, leaving the bootloader, partition table, and stored photos untouched. First-time installs require a PlatformIO serial upload.</p>
+              <p class="flash-message">Application updates write only to <code>0x10000</code>. Select full install to also write the bootloader, partition table, and boot_app0. It does not erase the whole flash, but changing the partition layout can make existing data unavailable.</p>
             </div>
             <div class="flash-console">
               <code class="firmware-path">build/firmware_latest.bin</code>
               <button class="pico-btn" id="reload-firmware" type="button">CHECK BUILT FIRMWARE</button>
               <p id="firmware-status" role="status" aria-live="polite">CHECKING FIRMWARE FILE…</p>
+              <label class="flash-full-install">
+                <input id="full-install" type="checkbox" disabled>
+                <span>FULL INSTALL / REWRITE BOOTLOADER + PARTITION TABLE + BOOT_APP0</span>
+              </label>
+              <p class="flash-full-status" id="full-install-status" role="status" aria-live="polite">CHECKING FULL-INSTALL IMAGES…</p>
               <button class="pico-btn" id="flash" type="button" disabled>CONNECT + FLASH</button>
               <progress id="flash-progress" max="100" value="0" aria-label="Firmware upload progress"></progress>
               <pre id="flash-log" aria-label="Firmware upload log"></pre>
@@ -1214,6 +1245,11 @@
     const APP_OFFSET = 0x10000;
     const APP_PARTITION_SIZE = 0x640000;
     const FIRMWARE_URL = "build/firmware_latest.bin";
+    const FULL_INSTALL_IMAGES = [
+      { name: "bootloader", url: "build/bootloader_latest.bin", address: 0x0000, maxSize: 0x8000 },
+      { name: "partition table", url: "build/partitions_latest.bin", address: 0x8000, maxSize: 0x1000 },
+      { name: "boot_app0", url: "build/boot_app0_latest.bin", address: 0xe000, maxSize: 0x2000 },
+    ];
     const photos = [
       { src: "images/photos/photo_177.png", name: "PHOTO_177.PNG", alt: "Sample camera photo 177" },
       { src: "images/photos/photo_195.png", name: "PHOTO_195.PNG", alt: "Sample camera photo 195" },
@@ -1222,16 +1258,21 @@
 
     const flashButton = document.querySelector("#flash");
     const reloadButton = document.querySelector("#reload-firmware");
+    const fullInstallToggle = document.querySelector("#full-install");
     const firmwareStatus = document.querySelector("#firmware-status");
+    const fullInstallStatus = document.querySelector("#full-install-status");
     const progress = document.querySelector("#flash-progress");
     const log = document.querySelector("#flash-log");
     const serialSupported = "serial" in navigator;
     let firmwareData = null;
+    let fullFlashImages = null;
     let flashing = false;
 
     function updateFlashButtons() {
       reloadButton.disabled = flashing;
-      flashButton.disabled = flashing || !serialSupported || !firmwareData;
+      fullInstallToggle.disabled = flashing || !fullFlashImages;
+      flashButton.disabled = flashing || !serialSupported || !firmwareData ||
+        (fullInstallToggle.checked && !fullFlashImages);
     }
 
     function writeLog(message) {
@@ -1243,27 +1284,50 @@
       return `${(bytes / (1024 * 1024)).toFixed(2)} MiB`;
     }
 
+    async function loadImage(image) {
+      const response = await fetch(image.url, { cache: "no-store" });
+      if (!response.ok) {
+        throw new Error(`Could not load ${image.url} (HTTP ${response.status}).`);
+      }
+      const data = new Uint8Array(await response.arrayBuffer());
+      if (data.length === 0) {
+        throw new Error(`${image.url} is empty. Build the project with PlatformIO first.`);
+      }
+      if (data.length > image.maxSize) {
+        throw new Error(`${image.url} exceeds its flash region (${formatBytes(data.length)}).`);
+      }
+      return { ...image, data };
+    }
+
     async function loadFirmware() {
       firmwareData = null;
+      fullFlashImages = null;
+      fullInstallToggle.checked = false;
+      fullInstallStatus.textContent = "CHECKING FULL-INSTALL IMAGES…";
       updateFlashButtons();
       firmwareStatus.textContent = "CHECKING FIRMWARE FILE…";
       try {
-        const response = await fetch(FIRMWARE_URL, { cache: "no-store" });
-        if (!response.ok) {
-          throw new Error(`Could not load ${FIRMWARE_URL} (HTTP ${response.status}).`);
+        const application = await loadImage({
+          name: "application",
+          url: FIRMWARE_URL,
+          address: APP_OFFSET,
+          maxSize: APP_PARTITION_SIZE,
+        });
+        firmwareData = application.data;
+        firmwareStatus.textContent = `APPLICATION READY / ${formatBytes(firmwareData.length)}`;
+
+        try {
+          const systemImages = await Promise.all(FULL_INSTALL_IMAGES.map(loadImage));
+          fullFlashImages = [...systemImages, application];
+          fullInstallStatus.textContent = "FULL INSTALL READY / BOOTLOADER + PARTITION TABLE + BOOT_APP0 + APPLICATION";
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          fullInstallStatus.textContent = `FULL INSTALL UNAVAILABLE / ${message}`;
         }
-        const data = new Uint8Array(await response.arrayBuffer());
-        if (data.length === 0) {
-          throw new Error("Firmware image is empty. Build the project with PlatformIO first.");
-        }
-        if (data.length > APP_PARTITION_SIZE) {
-          throw new Error(`Firmware image exceeds the application partition (${formatBytes(data.length)}).`);
-        }
-        firmwareData = data;
-        firmwareStatus.textContent = `FIRMWARE READY / ${formatBytes(data.length)}`;
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         firmwareStatus.textContent = `${message} BUILD THE PROJECT, THEN CHECK AGAIN.`;
+        fullInstallStatus.textContent = "FULL INSTALL UNAVAILABLE / BUILD THE PROJECT FIRST.";
       }
 
       if (!serialSupported) {
@@ -1273,6 +1337,7 @@
     }
 
     reloadButton.addEventListener("click", loadFirmware);
+    fullInstallToggle.addEventListener("change", updateFlashButtons);
     loadFirmware();
 
     flashButton.addEventListener("click", async () => {
@@ -1336,7 +1401,15 @@
           throw new Error(`Expected an ESP32-S3, but detected ${chipName || "an unknown chip"}.`);
         }
         writeLog(`Connected to ${chipName}.`);
-        firmwareStatus.textContent = "UPLOADING APPLICATION FIRMWARE…";
+        const fullInstall = fullInstallToggle.checked;
+        const imagesToFlash = fullInstall
+          ? fullFlashImages
+          : [{ name: "application", data: firmwareData, address: APP_OFFSET }];
+        if (!imagesToFlash) {
+          throw new Error("Full-install images are unavailable. Build the project, then check firmware again.");
+        }
+        writeLog(fullInstall ? "Full install selected." : "Application update selected.");
+        firmwareStatus.textContent = fullInstall ? "INSTALLING FULL FIRMWARE… " : "UPLOADING APPLICATION FIRMWARE…";
 
         await loader.runStub();
         if (loader.romBaudrate !== loader.baudrate) {
@@ -1344,16 +1417,22 @@
         }
 
         await loader.writeFlash({
-          fileArray: [{ data: firmwareData, address: APP_OFFSET }],
+          fileArray: imagesToFlash.map(({ data, address }) => ({ data, address })),
           flashMode: "keep",
           flashFreq: "keep",
           flashSize: "keep",
           eraseAll: false,
           compress: true,
-          reportProgress(_fileIndex, written, total) {
-            const percent = total ? Math.round((written / total) * 100) : 0;
+          reportProgress(fileIndex, written, _fileTotal) {
+            const totalBytes = imagesToFlash.reduce((sum, image) => sum + image.data.length, 0);
+            const writtenBefore = imagesToFlash
+              .slice(0, fileIndex)
+              .reduce((sum, image) => sum + image.data.length, 0);
+            const percent = totalBytes
+              ? Math.round(((writtenBefore + written) / totalBytes) * 100)
+              : 0;
             progress.value = percent;
-            firmwareStatus.textContent = `UPLOADING FIRMWARE / ${percent}%`;
+            firmwareStatus.textContent = `${fullInstall ? "INSTALLING FULL FIRMWARE" : "UPLOADING APPLICATION"} / ${percent}%`;
           },
         });
 
