@@ -7,6 +7,7 @@
 #include "touch.h"
 #include "utilities.h"
 #include "esp_camera.h"
+#include "esp_log.h"
 #include "esp_heap_caps.h"
 #include <FS.h>
 #include <SD.h>
@@ -68,6 +69,7 @@ static lv_color_t buf[screenWidth * screenHeight / 6];
 TFT_eSPI tft = TFT_eSPI(); /* TFT instance */
 PowersSY6970 PMU;
 camera_config_t config;
+static const char *CAMERA_TAG = "camera";
 
 static const int user_button_pins[BOARD_USER_BTN_NUM] = BOARD_USER_BUTTON;
 static bool user_button_last_pressed[BOARD_USER_BTN_NUM] = {false};
@@ -877,39 +879,40 @@ void camera_init(void)
     esp_err_t err = esp_camera_init(&config);
     if (err != ESP_OK)
     {
+        ESP_LOGE(CAMERA_TAG, "Camera initialization failed: 0x%x", err);
     }
-    sensor_t *s = esp_camera_sensor_get();
-
-    if (s)
+    else
     {
-        if (s->id.PID == GC0308_PID)
+        sensor_t *s = esp_camera_sensor_get();
+        if (!s)
+        {
+            ESP_LOGE(CAMERA_TAG, "Camera initialized but no sensor was detected");
+        }
+        else if (s->id.PID == GC0308_PID)
         {
             s->set_vflip(s, 0); // This can't flip the picture vertically. Watch out!
             s->set_hmirror(s, 0);
         }
-        else if (s->id.PID == OV3660_PID)
+        else if (s->id.PID == OV2640_PID || s->id.PID == OV3660_PID || s->id.PID == OV5640_PID)
         {
-            // ── 1. Fix high-quality frame-capture bug ──────────────────────
-            // At quality < ~10 the OV3660 can stall. These two register writes
-            // switch the pixel clock to manual mode and prevent the lock-up.
-            s->set_reg(s, 0x3824, 0x1f, 0x04); // PCLK divider – manual mode
-            s->set_reg(s, 0x460c, 0x02, 0x02); // VFIFO control – enable manual PCLK
-            delay(100);                        // let the sensor settle
+            if (s->id.PID == OV3660_PID)
+            {
+                // At quality < ~10 the OV3660 can stall; manual PCLK avoids the lock-up.
+                s->set_reg(s, 0x3824, 0x1f, 0x04);
+                s->set_reg(s, 0x460c, 0x02, 0x02);
+                delay(100);
+            }
 
-            // ── 3. Automatic White Balance ─────────────────────────────────
-            s->set_whitebal(s, 1); // enable AWB
-            s->set_awb_gain(s, 1); // enable AWB gain
-            s->set_wb_mode(s, 0);  // 0=Auto
+            s->set_whitebal(s, 1);
+            s->set_awb_gain(s, 1);
+            s->set_wb_mode(s, 0);
+            s->set_bpc(s, 1);
+            s->set_wpc(s, 1);
+            s->set_dcw(s, 1);
+            s->set_raw_gma(s, 1);
 
-            // ── 4. Bad Pixel Correction & noise reduction ──────────────────
-            s->set_bpc(s, 1);     // bad pixel correction ON
-            s->set_wpc(s, 1);     // white pixel correction ON
-            s->set_dcw(s, 1);     // downsize/crop weighting ON
-            s->set_raw_gma(s, 1); // raw gamma ON (more natural tones)
-
-            // ── 5. Exposure & gain (UI-controlled) ────────────────────────
             bool aec2_enabled = ui_get_aec2_enabled();
-            s->set_aec2(s, aec2_enabled ? 1 : 0); // AEC DSP
+            s->set_aec2(s, aec2_enabled ? 1 : 0);
 
             bool exposure_ctrl = ui_get_exposure_ctrl_enabled();
             s->set_exposure_ctrl(s, exposure_ctrl ? 1 : 0);
@@ -925,23 +928,19 @@ void camera_init(void)
                 s->set_agc_gain(s, ui_get_agc_gain());
             }
 
-            // ── 6. Sharpness, saturation & contrast ───────────────────────
             bool dark_mode = ui_get_dark_mode_enabled();
-            s->set_sharpness(s, 1);                  // mild sharpening  (-2…+2)
-            s->set_saturation(s, dark_mode ? 1 : 0); // colour saturation (-2…+2)
-            s->set_contrast(s, dark_mode ? 1 : 0);   // contrast          (-2…+2)
-            s->set_brightness(s, dark_mode ? 1 : 0); // brightness        (-2…+2)
-            s->set_ae_level(s, dark_mode ? 2 : 0);   // exposure bias     (-2…+2)
-
-            // ── 7. Lens distortion correction ─────────────────────────────
-            s->set_lenc(s, 1); // lens correction ON
-
-            // ── 8. Orientation ────────────────────────────────────────────
+            s->set_sharpness(s, 1);
+            s->set_saturation(s, dark_mode ? 1 : 0);
+            s->set_contrast(s, dark_mode ? 1 : 0);
+            s->set_brightness(s, dark_mode ? 1 : 0);
+            s->set_ae_level(s, dark_mode ? 2 : 0);
+            s->set_lenc(s, 1);
             s->set_hmirror(s, 0);
             s->set_vflip(s, 1);
         }
         else
         {
+            ESP_LOGW(CAMERA_TAG, "Camera sensor PID 0x%04x has no sensor-specific configuration", s->id.PID);
         }
     }
 

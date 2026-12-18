@@ -19,7 +19,7 @@ The post highlights the LilyGo T-Display S3 Pro hardware, the OV3660 camera swap
 - LilyGo T-Display S3 Pro (ESP32-S3, 222x480 TFT display)
 - MicroSD Card (for photo storage)
 
-**Note:** This project uses the OV3660 camera module, which is different from the standard camera module typically bundled with the T-Display S3 Pro. Make sure you have the compatible OV3660 sensor for proper operation. I had to remove the transparent plastic cover due to the fact the OV3660 sensor is taller then the GC0308 sensor that comes with the device. The built-in camera settings and controls described here are not available on the stock GC0308 sensor.
+**Supported camera sensors:** OV2640, OV3660, OV5640, and GC0308. The stock GC0308 module is supported, though the built-in camera settings and controls are only applied to the OV sensors. OV3660 modules may be taller than the stock GC0308; I removed the transparent plastic cover to accommodate mine.
 
 <img src="images/camera_photo.png" alt="LilyGo T-Display S3 Pro" width="400" />
 
@@ -267,7 +267,7 @@ Edit `platformio.ini` to adjust:
 
 ### Camera Configuration
 
-- Sensor: OV3660
+- Sensors: OV2640, OV3660, OV5640, GC0308
 - Pixel Format: RGB565
 - Frame Size: HQVGA (240x176)
 - Frame Buffer: Double-buffered in PSRAM
@@ -282,7 +282,7 @@ Edit `platformio.ini` to adjust:
 ## Known Limitations
 
 - Some filters may reduce frame rate on complex scenes
-- The builtin camera settings need restart to take effect (not available on the stock GC0308 sensor)
+- The built-in camera settings need restart to take effect and are not available on the stock GC0308 sensor
 
 ## TODO
 
