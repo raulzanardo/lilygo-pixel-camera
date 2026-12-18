@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101116">
+  <title>Pixel Camera | LilyGo T-Display S3 Pro</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #f5f2eb;
+      background: #101116;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --muted: #aaa9b1;
+      --line: #ffffff20;
+      --panel: #1a1b22;
+      --lime: #d3ff64;
+      --pink: #ff8ea7;
+      --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .wrap {
+      width: min(1120px, calc(100% - 40px));
+      margin-inline: auto;
+    }
+
+    .topbar {
+      display: flex;
+      min-height: 76px;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-size: 0.9rem;
+      font-weight: 750;
+      letter-spacing: 0.02em;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 32px;
+      height: 32px;
+      place-items: center;
+      border-radius: 9px;
+      background: var(--lime);
+      color: #17190f;
+      font-size: 1.05rem;
+    }
+
+    nav {
+      display: flex;
+      gap: clamp(1rem, 3vw, 2rem);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    nav a {
+      text-decoration: none;
+    }
+
+    nav a:hover,
+    nav a:focus-visible {
+      color: var(--lime);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 0.9fr;
+      align-items: center;
+      gap: clamp(2rem, 7vw, 5rem);
+      padding-block: clamp(4rem, 9vw, 7.5rem);
+    }
+
+    .eyebrow {
+      margin: 0 0 1rem;
+      color: var(--lime);
+      font: 0.75rem var(--mono);
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      max-width: 680px;
+      margin-bottom: 1.2rem;
+      font-size: clamp(3rem, 8vw, 6.2rem);
+      letter-spacing: -0.075em;
+      line-height: 0.94;
+    }
+
+    h1 span {
+      color: var(--lime);
+    }
+
+    .hero-copy {
+      max-width: 520px;
+      color: #c4c2ca;
+      font-size: clamp(1rem, 2vw, 1.15rem);
+      line-height: 1.7;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-top: 1.7rem;
+    }
+
+    .button {
+      display: inline-flex;
+      min-height: 46px;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: transparent;
+      color: #f5f2eb;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .button.primary {
+      border-color: var(--lime);
+      background: var(--lime);
+      color: #17190f;
+    }
+
+    .button:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .button:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    .hero-art {
+      position: relative;
+    }
+
+    .hero-art img {
+      display: block;
+      width: 100%;
+      max-height: 440px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel);
+      object-fit: cover;
+    }
+
+    .image-caption {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 0.7rem;
+      color: var(--muted);
+      font: 0.72rem var(--mono);
+    }
+
+    section.content-section {
+      padding-block: clamp(3.5rem, 7vw, 6rem);
+      border-top: 1px solid var(--line);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    h2 {
+      max-width: 650px;
+      margin-bottom: 0;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      letter-spacing: -0.055em;
+      line-height: 1.05;
+    }
+
+    .section-intro {
+      max-width: 440px;
+      margin-bottom: 0;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .feature-card,
+    .camera-card,
+    .flasher-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel);
+    }
+
+    .feature-card {
+      min-height: 180px;
+      padding: 1.2rem;
+    }
+
+    .feature-number {
+      color: var(--pink);
+      font: 0.78rem var(--mono);
+    }
+
+    h3 {
+      margin: 1rem 0 0.55rem;
+      font-size: 1.1rem;
+    }
+
+    .feature-card p,
+    .camera-card p {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .camera-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .camera-card {
+      padding: clamp(1.25rem, 4vw, 2rem);
+    }
+
+    .sensor-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin: 1.1rem 0;
+    }
+
+    .sensor-list span {
+      padding: 0.45rem 0.65rem;
+      border: 1px solid #d3ff6440;
+      border-radius: 999px;
+      color: var(--lime);
+      font: 0.78rem var(--mono);
+    }
+
+    .note {
+      margin-top: 1.2rem;
+      padding-left: 0.9rem;
+      border-left: 2px solid var(--pink);
+      color: #c4c2ca;
+      font-size: 0.86rem;
+      line-height: 1.6;
+    }
+
+    .specs {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 0.7rem 1rem;
+      margin: 1.2rem 0 0;
+      font-size: 0.9rem;
+    }
+
+    .specs dt {
+      color: var(--muted);
+    }
+
+    .specs dd {
+      margin: 0;
+      text-align: right;
+    }
+
+    .flasher-card {
+      display: grid;
+      grid-template-columns: 1fr minmax(260px, 0.8fr);
+      gap: clamp(1.5rem, 5vw, 4rem);
+      padding: clamp(1.25rem, 5vw, 3rem);
+      background:
+        radial-gradient(ellipse at 100% 0%, #d3ff6412, transparent 45%),
+        var(--panel);
+    }
+
+    .flasher-copy p,
+    .flasher-copy li {
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .flasher-copy ol {
+      padding-left: 1.2rem;
+    }
+
+    .flash-console {
+      align-self: center;
+      padding: 1.1rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #101116;
+    }
+
+    .firmware-path {
+      display: block;
+      margin-bottom: 1rem;
+      padding: 0.7rem;
+      border-radius: 6px;
+      background: #ffffff0a;
+      color: var(--lime);
+      font: 0.78rem var(--mono);
+      overflow-wrap: anywhere;
+    }
+
+    #firmware-status {
+      min-height: 2.8rem;
+      margin: 0.8rem 0;
+      color: #c4c2ca;
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+
+    #flash-progress {
+      width: 100%;
+      height: 0.65rem;
+      accent-color: var(--lime);
+    }
+
+    #flash-log {
+      max-height: 130px;
+      overflow: auto;
+      margin: 0.8rem 0 0;
+      color: #96959d;
+      font: 0.72rem/1.5 var(--mono);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .flash-console .button {
+      width: 100%;
+    }
+
+    .flash-footnote {
+      margin: 0.8rem 0 0;
+      color: #888791;
+      font-size: 0.75rem;
+      line-height: 1.5;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.8rem;
+    }
+
+    .gallery-grid img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      object-fit: cover;
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-block: 1.5rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    footer a {
+      color: var(--lime);
+      text-decoration: none;
+    }
+
+    @media (max-width: 760px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding-block: 3.5rem;
+      }
+
+      .hero-art {
+        max-width: 560px;
+      }
+
+      .section-heading {
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .feature-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .flasher-card {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .wrap {
+        width: min(100% - 28px, 1120px);
+      }
+
+      .topbar {
+        min-height: 64px;
+      }
+
+      nav {
+        gap: 0.8rem;
+        font-size: 0.75rem;
+      }
+
+      .brand {
+        font-size: 0.8rem;
+      }
+
+      .feature-grid,
+      .camera-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .gallery-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      footer {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap topbar">
+    <a class="brand" href="#" aria-label="Pixel Camera home">
+      <span class="brand-mark" aria-hidden="true">▦</span>
+      <span>PIXEL CAMERA</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#camera">The camera</a>
+      <a href="#photos">Photos</a>
+      <a href="#firmware">Firmware</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="wrap hero" aria-labelledby="hero-title">
+      <div>
+        <p class="eyebrow">LilyGo T-Display S3 Pro · Open-source camera</p>
+        <h1 id="hero-title">A little camera with a <span>pixel soul.</span></h1>
+        <p class="hero-copy">A pocketable digital camera that turns live scenes into playful pixel art. Preview, experiment with real-time effects, then save your favorite shot to microSD.</p>
+        <div class="actions">
+          <a class="button primary" href="#firmware">Install firmware <span aria-hidden="true">↗</span></a>
+          <a class="button" href="#camera">Explore the camera</a>
+        </div>
+      </div>
+      <figure class="hero-art">
+        <img src="../images/camera_photo.png" alt="Back of the LilyGo T-Display S3 Pro with its camera module">
+        <figcaption class="image-caption">
+          <span>ESP32-S3 · 222 × 480 display</span>
+          <span>CAM 01</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="content-section" id="camera">
+      <div class="wrap">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Made for making images</p>
+            <h2>Live camera. Lo-fi looks. Your shot.</h2>
+          </div>
+          <p class="section-intro">The viewfinder is also your creative playground. Switch effects while composing, zoom in with a tap, and capture processed PNG photos straight to the SD card.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-number">01 / VIEW</span>
+            <h3>Live preview & zoom</h3>
+            <p>Compose on the built-in color display, with a live FPS counter and 1×, 2×, and 4× software zoom.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-number">02 / PLAY</span>
+            <h3>Real-time effects</h3>
+            <p>Pixelate, dither, map colors to palettes, detect edges, or add CRT, multi-exposure, and chromatic-aberration looks.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-number">03 / KEEP</span>
+            <h3>Capture & browse</h3>
+            <p>Save PNG photos to microSD, browse them in the touch gallery, or mount the card over USB Mass Storage.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section">
+      <div class="wrap camera-layout">
+        <article class="camera-card">
+          <p class="eyebrow">Sensor support</p>
+          <h2>Pick your camera module.</h2>
+          <p>Firmware support is included for these sensors on the LilyGo T-Display S3 Pro:</p>
+          <div class="sensor-list" aria-label="Supported camera sensors">
+            <span>OV3660</span>
+            <span>OV2640</span>
+            <span>OV5640</span>
+            <span>GC0308</span>
+          </div>
+          <p class="note">OV3660 is the sensor used during development. Camera controls such as exposure and gain are available for the OV sensors; the stock GC0308 has limited sensor controls. Check module dimensions before swapping sensors.</p>
+        </article>
+        <article class="camera-card">
+          <p class="eyebrow">The setup</p>
+          <h2>Small hardware, big character.</h2>
+          <dl class="specs">
+            <dt>Board</dt><dd>LilyGo T-Display S3 Pro</dd>
+            <dt>Processor</dt><dd>ESP32-S3 · 240 MHz</dd>
+            <dt>Display</dt><dd>222 × 480 color TFT</dd>
+            <dt>Preview</dt><dd>HQVGA · 240 × 176 · RGB565</dd>
+            <dt>Storage</dt><dd>microSD · PNG photos</dd>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <section class="content-section" id="photos">
+      <div class="wrap">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Straight from the camera</p>
+            <h2>Everyday scenes, pixelated.</h2>
+          </div>
+          <p class="section-intro">A few frames made with the camera. The on-device filters let you tune the color, texture, and amount of detail before saving.</p>
+        </div>
+        <div class="gallery-grid">
+          <img src="../images/photos/photo_177.png" alt="Pixel camera sample photo 1" loading="lazy">
+          <img src="../images/photos/photo_195.png" alt="Pixel camera sample photo 2" loading="lazy">
+          <img src="../images/photos/photo_202.png" alt="Pixel camera sample photo 3" loading="lazy">
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="firmware">
+      <div class="wrap">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Browser firmware installer</p>
+            <h2>Put the camera firmware on your device.</h2>
+          </div>
+          <p class="section-intro">No file picker or manual offsets. This page loads the compiled firmware from the project’s <code>build</code> folder and sends it over USB serial.</p>
+        </div>
+        <div class="flasher-card">
+          <div class="flasher-copy">
+            <h3>Before you connect</h3>
+            <ol>
+              <li>Build the project with PlatformIO so <code>build/firmware_latest.bin</code> exists.</li>
+              <li>Serve the repository over HTTPS or localhost and open this page in Chrome or Edge.</li>
+              <li>Connect the LilyGo T-Display S3 Pro by USB, choose its serial port, and start flashing.</li>
+            </ol>
+            <p class="note">This updates the application at flash offset <code>0x10000</code> and keeps the existing bootloader, partition table, and photos. For a first-time install, use PlatformIO’s serial upload first.</p>
+          </div>
+          <div class="flash-console">
+            <span class="firmware-path">../build/firmware_latest.bin</span>
+            <button class="button" id="reload-firmware" type="button">Check built firmware</button>
+            <p id="firmware-status" role="status" aria-live="polite">Checking for the compiled firmware…</p>
+            <button class="button primary" id="flash" type="button" disabled>Connect camera & flash</button>
+            <progress id="flash-progress" max="100" value="0" aria-label="Firmware upload progress"></progress>
+            <pre id="flash-log" aria-label="Firmware upload log"></pre>
+            <p class="flash-footnote">Web Serial requires Chrome or Edge on HTTPS or localhost. The flasher library is loaded from unpkg when you start.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span>Pixel Camera · LilyGo T-Display S3 Pro</span>
+    <a href="https://github.com/raulzanardo/lilygo-pixel-camera">Source code on GitHub ↗</a>
+  </footer>
+
+  <script type="module">
+    const APP_OFFSET = 0x10000;
+    const APP_PARTITION_SIZE = 0x640000;
+    const FIRMWARE_URL = "../build/firmware_latest.bin";
+
+    const flashButton = document.querySelector("#flash");
+    const reloadButton = document.querySelector("#reload-firmware");
+    const firmwareStatus = document.querySelector("#firmware-status");
+    const progress = document.querySelector("#flash-progress");
+    const log = document.querySelector("#flash-log");
+    const serialSupported = "serial" in navigator;
+    let firmwareData = null;
+    let flashing = false;
+
+    function updateButtons() {
+      reloadButton.disabled = flashing;
+      flashButton.disabled = flashing || !serialSupported || !firmwareData;
+    }
+
+    function writeLog(message) {
+      log.textContent += `${message}\n`;
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function formatBytes(bytes) {
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MiB`;
+    }
+
+    async function loadFirmware() {
+      firmwareData = null;
+      updateButtons();
+      firmwareStatus.textContent = "Checking for the compiled firmware…";
+      try {
+        const response = await fetch(FIRMWARE_URL, { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error(`Could not load ${FIRMWARE_URL} (HTTP ${response.status}).`);
+        }
+        const data = new Uint8Array(await response.arrayBuffer());
+        if (data.length === 0) {
+          throw new Error("The firmware image is empty. Build the project with PlatformIO first.");
+        }
+        if (data.length > APP_PARTITION_SIZE) {
+          throw new Error(`Firmware image is too large for the application partition (${formatBytes(data.length)}).`);
+        }
+        firmwareData = data;
+        firmwareStatus.textContent = `Compiled firmware ready · ${formatBytes(data.length)}.`;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        firmwareStatus.textContent = `${message} Build the project, then check again.`;
+      }
+
+      if (!serialSupported) {
+        firmwareStatus.textContent += " Web Serial is unavailable; use Chrome or Edge over HTTPS or localhost.";
+      }
+      updateButtons();
+    }
+
+    reloadButton.addEventListener("click", loadFirmware);
+    loadFirmware();
+
+    flashButton.addEventListener("click", async () => {
+      if (!firmwareData || !serialSupported) {
+        return;
+      }
+
+      flashing = true;
+      updateButtons();
+      progress.value = 0;
+      log.textContent = "";
+      let transport;
+
+      try {
+        const port = await navigator.serial.requestPort();
+        const { ESPLoader, Transport } = await import("https://unpkg.com/esptool-js@0.7.1/bundle.js");
+        transport = new Transport(port);
+        const terminal = {
+          clean() {},
+          writeLine(message) { writeLog(message); },
+          write(message) { writeLog(message); },
+        };
+        const loader = new ESPLoader({
+          transport,
+          baudrate: 115200,
+          terminal,
+          debugLogging: false,
+          serialOptions: { bufferSize: 65536 },
+        });
+
+        firmwareStatus.textContent = "Connecting to the camera…";
+        const chipName = await loader.main();
+        if (!/ESP32-S3/i.test(chipName)) {
+          throw new Error(`Expected an ESP32-S3, but detected ${chipName}.`);
+        }
+        writeLog(`Connected to ${chipName}.`);
+        firmwareStatus.textContent = "Uploading application firmware…";
+
+        await loader.writeFlash({
+          fileArray: [{ data: firmwareData, address: APP_OFFSET }],
+          flashMode: "keep",
+          flashFreq: "keep",
+          flashSize: "keep",
+          eraseAll: false,
+          compress: true,
+          reportProgress(_fileIndex, written, total) {
+            const percent = total ? Math.round((written / total) * 100) : 0;
+            progress.value = percent;
+            firmwareStatus.textContent = `Uploading firmware: ${percent}%`;
+          },
+        });
+
+        await loader.after("hard_reset");
+        progress.value = 100;
+        firmwareStatus.textContent = "Firmware installed. The camera is restarting.";
+        writeLog("Flash complete; device reset.");
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        firmwareStatus.textContent = `Upload failed: ${message}`;
+        writeLog(`Error: ${message}`);
+      } finally {
+        if (transport) {
+          try {
+            await transport.disconnect();
+          } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
+            writeLog(`Serial disconnect error: ${message}`);
+          }
+        }
+        flashing = false;
+        updateButtons();
+      }
+    });
+  </script>
+</body>
+</html>
