@@ -1330,12 +1330,18 @@
         });
 
         firmwareStatus.textContent = "CONNECTING TO CAMERA…";
-        const chipName = await loader.main("default_reset");
+        await loader.detectChip("default_reset");
+        const chipName = loader.chip?.CHIP_NAME ?? "";
         if (!/ESP32-S3/i.test(chipName)) {
-          throw new Error(`Expected an ESP32-S3, but detected ${chipName}.`);
+          throw new Error(`Expected an ESP32-S3, but detected ${chipName || "an unknown chip"}.`);
         }
         writeLog(`Connected to ${chipName}.`);
         firmwareStatus.textContent = "UPLOADING APPLICATION FIRMWARE…";
+
+        await loader.runStub();
+        if (loader.romBaudrate !== loader.baudrate) {
+          await loader.changeBaud();
+        }
 
         await loader.writeFlash({
           fileArray: [{ data: firmwareData, address: APP_OFFSET }],
