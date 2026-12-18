@@ -1,0 +1,1437 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <title>PIXEL CAMERA</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --p8-black: #000000;
+      --p8-dark-blue: #1d2b53;
+      --p8-dark-purple: #7e2553;
+      --p8-dark-green: #008751;
+      --p8-dark-grey: #5f574f;
+      --p8-grey: #c2c3c7;
+      --p8-white: #fff1e8;
+      --p8-red: #ff004d;
+      --p8-orange: #ffa300;
+      --p8-yellow: #ffec27;
+      --p8-green: #00e436;
+      --p8-blue: #29adff;
+      --p8-lavender: #83769c;
+      --p8-pink: #ff77a8;
+      --p8-peach: #ffccaa;
+      font-family: "Press Start 2P", monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--p8-white);
+      background: var(--p8-black);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--p8-black);
+    }
+
+    button,
+    a {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      color: inherit;
+      font: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .pico-app {
+      position: relative;
+      display: flex;
+      width: 100%;
+      height: 100dvh;
+      min-height: 100vh;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--p8-dark-blue);
+    }
+
+    .pico-app::before {
+      position: fixed;
+      z-index: 20;
+      pointer-events: none;
+      content: "";
+      inset: 0;
+      box-shadow: inset 0 0 0 3px var(--p8-dark-grey);
+    }
+
+    .pico-titlebar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 18px;
+      padding: 12px 22px;
+      border-bottom: 2px solid var(--p8-lavender);
+      background: var(--p8-dark-purple);
+    }
+
+    .pico-titlebar-logo {
+      flex: 0 0 auto;
+      color: var(--p8-yellow);
+      font-size: 20px;
+      letter-spacing: -2px;
+    }
+
+    .pico-titlebar-title {
+      flex: 1;
+      color: var(--p8-yellow);
+      font-size: 16px;
+      letter-spacing: 2px;
+      text-shadow: 2px 2px 0 var(--p8-black);
+    }
+
+    .pico-titlebar-sub {
+      flex: 0 0 auto;
+      color: var(--p8-peach);
+      font-size: 9px;
+      letter-spacing: 1px;
+      text-align: right;
+    }
+
+    .pico-cursor {
+      display: inline-block;
+      width: 14px;
+      color: var(--p8-yellow);
+      animation: pico-blink 1.06s step-start infinite;
+    }
+
+    .pico-toolbar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex: 0 0 auto;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 22px;
+      border-bottom: 2px solid var(--p8-dark-grey);
+      background: var(--p8-black);
+    }
+
+    .pico-toolbar-label {
+      margin-right: 4px;
+      padding-right: 8px;
+      color: var(--p8-dark-grey);
+      font-size: 9px;
+      letter-spacing: 1px;
+    }
+
+    .pico-btn {
+      display: inline-flex;
+      min-height: 34px;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 12px;
+      border: 2px solid var(--p8-dark-grey);
+      background: var(--p8-dark-blue);
+      color: var(--p8-grey);
+      font-size: 9px;
+      letter-spacing: 0.4px;
+      line-height: 1.3;
+      cursor: pointer;
+      transition: background 50ms, color 50ms, border-color 50ms;
+    }
+
+    .pico-btn:hover:not(:disabled),
+    .pico-btn:focus-visible {
+      border-color: var(--p8-yellow);
+      background: var(--p8-yellow);
+      color: var(--p8-dark-blue);
+      outline: none;
+    }
+
+    .pico-btn:active:not(:disabled) {
+      border-color: var(--p8-red);
+      background: var(--p8-red);
+      color: var(--p8-white);
+    }
+
+    .pico-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
+
+    .pico-btn-link {
+      margin-left: auto;
+      border-color: var(--p8-dark-green);
+      color: var(--p8-green);
+    }
+
+    .pico-main {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 24px;
+      scrollbar-color: var(--p8-lavender) var(--p8-black);
+      scrollbar-width: thin;
+    }
+
+    .pico-main::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .pico-main::-webkit-scrollbar-track {
+      background: var(--p8-black);
+    }
+
+    .pico-main::-webkit-scrollbar-thumb {
+      border: 2px solid var(--p8-dark-blue);
+      background: var(--p8-lavender);
+    }
+
+    .pico-section {
+      width: min(1120px, 100%);
+      margin: 0 auto 30px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 16px;
+    }
+
+    .section-heading h2 {
+      color: var(--p8-yellow);
+      font-size: 15px;
+      letter-spacing: 1px;
+      line-height: 1.8;
+      text-shadow: 2px 2px 0 var(--p8-black);
+    }
+
+    .section-heading p {
+      max-width: 470px;
+      color: var(--p8-lavender);
+      font-size: 9px;
+      line-height: 2;
+      text-align: right;
+    }
+
+    .intro-window {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(220px, 0.9fr);
+      border: 2px solid var(--p8-grey);
+      background: var(--p8-dark-blue);
+      box-shadow: 6px 6px 0 var(--p8-black), inset 0 0 0 2px var(--p8-dark-purple);
+    }
+
+    .intro-copy {
+      padding: clamp(18px, 4vw, 36px);
+    }
+
+    .eyebrow {
+      margin-bottom: 12px;
+      color: var(--p8-green);
+      font-size: 9px;
+      letter-spacing: 1px;
+    }
+
+    .intro-copy h1 {
+      margin-bottom: 16px;
+      color: var(--p8-yellow);
+      font-size: clamp(20px, 4vw, 34px);
+      letter-spacing: 1px;
+      line-height: 1.7;
+      text-shadow: 3px 3px 0 var(--p8-black);
+    }
+
+    .intro-copy > p:not(.eyebrow) {
+      max-width: 720px;
+      color: var(--p8-grey);
+      font-size: 10px;
+      line-height: 2.2;
+    }
+
+    .intro-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin-top: 20px;
+      color: var(--p8-lavender);
+      font-size: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .intro-stats span::before {
+      color: var(--p8-orange);
+      content: "◆ ";
+    }
+
+    .intro-photo {
+      display: flex;
+      min-height: 250px;
+      flex-direction: column;
+      justify-content: center;
+      padding: 18px;
+      border-left: 2px solid var(--p8-lavender);
+      background: var(--p8-black);
+    }
+
+    .intro-photo img {
+      display: block;
+      width: 100%;
+      max-height: 310px;
+      border: 2px solid var(--p8-dark-grey);
+      object-fit: cover;
+    }
+
+    .photo-caption {
+      margin-top: 9px;
+      color: var(--p8-lavender);
+      font-size: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .feature-card {
+      min-height: 150px;
+      padding: 15px;
+      border: 2px solid var(--p8-dark-grey);
+      background: var(--p8-black);
+    }
+
+    .feature-card:hover {
+      border-color: var(--p8-yellow);
+      box-shadow: 0 0 0 2px var(--p8-dark-purple);
+    }
+
+    .feature-index {
+      color: var(--p8-pink);
+      font-size: 8px;
+    }
+
+    .feature-card h3 {
+      margin: 12px 0 8px;
+      color: var(--p8-yellow);
+      font-size: 10px;
+      line-height: 1.8;
+    }
+
+    .feature-card p {
+      color: var(--p8-grey);
+      font-size: 8px;
+      line-height: 2;
+    }
+
+    .sensor-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .info-panel {
+      padding: 17px;
+      border: 2px solid var(--p8-dark-grey);
+      background: var(--p8-dark-blue);
+    }
+
+    .info-panel h3 {
+      margin-bottom: 10px;
+      color: var(--p8-yellow);
+      font-size: 10px;
+    }
+
+    .info-panel p {
+      color: var(--p8-grey);
+      font-size: 8px;
+      line-height: 2.1;
+    }
+
+    .sensor-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 12px 0;
+    }
+
+    .sensor-list span {
+      padding: 6px 8px;
+      border: 1px solid var(--p8-dark-green);
+      color: var(--p8-green);
+      font-size: 8px;
+    }
+
+    .spec-list {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 7px 12px;
+      font-size: 8px;
+      line-height: 1.8;
+    }
+
+    .spec-list dt {
+      color: var(--p8-lavender);
+    }
+
+    .spec-list dd {
+      margin: 0;
+      color: var(--p8-white);
+      text-align: right;
+    }
+
+    .sensor-note {
+      margin-top: 13px;
+      padding: 9px;
+      border-left: 2px solid var(--p8-orange);
+      background: #0005;
+      color: var(--p8-peach) !important;
+    }
+
+    .pico-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      padding: 2px;
+    }
+
+    .pico-photo-card {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 0;
+      border: 0;
+      background: none;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      animation: pico-fade-in 0.2s ease-out both;
+    }
+
+    .pico-photo-card:focus-visible {
+      outline: 2px solid var(--p8-blue);
+      outline-offset: 3px;
+    }
+
+    .pico-photo-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 240 / 176;
+      overflow: hidden;
+      border: 2px solid var(--p8-dark-grey);
+      background: var(--p8-black);
+      transition: border-color 50ms;
+    }
+
+    .pico-photo-frame::before,
+    .pico-photo-frame::after {
+      position: absolute;
+      z-index: 1;
+      width: 12px;
+      height: 12px;
+      pointer-events: none;
+      content: "";
+    }
+
+    .pico-photo-frame::before {
+      top: 0;
+      left: 0;
+      border-top: 2px solid var(--p8-grey);
+      border-left: 2px solid var(--p8-grey);
+    }
+
+    .pico-photo-frame::after {
+      right: 0;
+      bottom: 0;
+      border-right: 2px solid var(--p8-grey);
+      border-bottom: 2px solid var(--p8-grey);
+    }
+
+    .pico-photo-card:hover .pico-photo-frame {
+      border-color: var(--p8-yellow);
+      box-shadow: 0 0 0 2px var(--p8-dark-purple);
+    }
+
+    .pico-photo-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .pico-photo-overlay {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      background: #ffec2714;
+      font-size: 24px;
+      transition: opacity 50ms;
+      inset: 0;
+    }
+
+    .pico-photo-card:hover .pico-photo-overlay {
+      opacity: 1;
+    }
+
+    .pico-photo-label {
+      overflow: hidden;
+      padding: 0 3px;
+      color: var(--p8-lavender);
+      font-size: 8px;
+      letter-spacing: 0.6px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pico-photo-card:hover .pico-photo-label {
+      color: var(--p8-yellow);
+    }
+
+    .flash-window {
+      border: 2px solid var(--p8-grey);
+      background: var(--p8-dark-blue);
+      box-shadow: 6px 6px 0 var(--p8-black), inset 0 0 0 2px var(--p8-dark-purple);
+    }
+
+    .flash-window-titlebar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 13px;
+      border-bottom: 2px solid var(--p8-lavender);
+      background: var(--p8-dark-purple);
+    }
+
+    .flash-title-icon {
+      color: var(--p8-green);
+      font-size: 9px;
+    }
+
+    .flash-window-title {
+      flex: 1;
+      color: var(--p8-yellow);
+      font-size: 9px;
+      letter-spacing: 0.7px;
+      text-shadow: 1px 1px 0 var(--p8-black);
+    }
+
+    .flash-window-version {
+      color: var(--p8-lavender);
+      font-size: 8px;
+    }
+
+    .flash-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(230px, 0.8fr);
+      gap: 18px;
+      padding: 18px;
+    }
+
+    .flash-instructions h3 {
+      margin-bottom: 11px;
+      color: var(--p8-yellow);
+      font-size: 9px;
+    }
+
+    .flash-instructions ol {
+      padding-left: 18px;
+      color: var(--p8-grey);
+      font-size: 8px;
+      line-height: 2.2;
+    }
+
+    .flash-instructions code,
+    .flash-message code {
+      color: var(--p8-yellow);
+      font-family: inherit;
+    }
+
+    .flash-message {
+      margin-top: 12px;
+      padding: 9px;
+      border-left: 2px solid var(--p8-orange);
+      background: #0005;
+      color: var(--p8-peach);
+      font-size: 8px;
+      line-height: 2;
+    }
+
+    .flash-console {
+      align-self: center;
+      padding: 12px;
+      border: 2px solid var(--p8-dark-grey);
+      background: var(--p8-black);
+    }
+
+    .firmware-path {
+      display: block;
+      overflow-wrap: anywhere;
+      margin-bottom: 9px;
+      padding: 8px;
+      background: var(--p8-dark-blue);
+      color: var(--p8-green);
+      font: 8px/1.8 var(--p8-font, "Press Start 2P", monospace);
+    }
+
+    #firmware-status {
+      min-height: 36px;
+      margin: 9px 0;
+      color: var(--p8-grey);
+      font-size: 8px;
+      line-height: 2;
+    }
+
+    #flash-progress {
+      width: 100%;
+      height: 12px;
+      accent-color: var(--p8-green);
+    }
+
+    #flash-log {
+      max-height: 120px;
+      overflow: auto;
+      margin-top: 9px;
+      color: var(--p8-lavender);
+      font: 8px/1.8 var(--p8-font, "Press Start 2P", monospace);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .flash-footnote {
+      margin-top: 9px;
+      color: var(--p8-dark-grey);
+      font-size: 7px;
+      line-height: 1.9;
+    }
+
+    .pico-statusbar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 0;
+      padding: 9px 22px;
+      border-top: 2px solid var(--p8-dark-grey);
+      background: var(--p8-black);
+    }
+
+    .pico-status-item {
+      padding: 0 13px;
+      border-right: 1px solid var(--p8-dark-grey);
+      color: var(--p8-dark-grey);
+      font-size: 8px;
+      letter-spacing: 0.5px;
+      line-height: 1.5;
+    }
+
+    .pico-status-item:first-child {
+      padding-left: 0;
+      color: var(--p8-grey);
+    }
+
+    .pico-status-item:last-child {
+      border-right: 0;
+    }
+
+    .pico-status-item.highlight {
+      color: var(--p8-green);
+    }
+
+    .pico-status-spacer {
+      flex: 1;
+    }
+
+    .pico-status-link {
+      color: var(--p8-yellow);
+      text-decoration: none;
+    }
+
+    .pico-status-link:hover,
+    .pico-status-link:focus-visible {
+      color: var(--p8-blue);
+    }
+
+    .pico-lightbox {
+      position: fixed;
+      z-index: 10;
+      display: flex;
+      align-items: stretch;
+      justify-content: stretch;
+      overflow: hidden;
+      padding: 0;
+      background: #000000e0;
+      inset: 0;
+    }
+
+    .pico-lightbox[hidden] {
+      display: none;
+    }
+
+    .pico-window {
+      display: flex;
+      width: 100vw;
+      height: 100dvh;
+      max-width: 100vw;
+      max-height: 100dvh;
+      flex-direction: column;
+      overflow: hidden;
+      border: 2px solid var(--p8-grey);
+      background: var(--p8-dark-blue);
+      box-shadow: 8px 8px 0 var(--p8-black), inset 0 0 0 2px var(--p8-dark-purple);
+    }
+
+    .pico-window-titlebar {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 12px;
+      border-bottom: 2px solid var(--p8-lavender);
+      background: var(--p8-dark-purple);
+    }
+
+    .pico-window-controls {
+      display: flex;
+      flex: 0 0 auto;
+      gap: 7px;
+    }
+
+    .pico-wbtn,
+    .pico-nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--p8-dark-grey);
+      background: var(--p8-dark-blue);
+      color: var(--p8-grey);
+      cursor: pointer;
+    }
+
+    .pico-wbtn {
+      width: 32px;
+      height: 32px;
+      border-color: var(--p8-grey);
+      background: var(--p8-dark-grey);
+      font-size: 9px;
+    }
+
+    .pico-wbtn-close {
+      border-color: var(--p8-pink);
+      background: var(--p8-red);
+      color: var(--p8-white);
+    }
+
+    .pico-wbtn:hover,
+    .pico-nav-btn:hover:not(:disabled) {
+      border-color: var(--p8-yellow);
+      background: var(--p8-yellow);
+      color: var(--p8-dark-blue);
+    }
+
+    .pico-window-title {
+      flex: 1;
+      overflow: hidden;
+      color: var(--p8-yellow);
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-align: center;
+      text-overflow: ellipsis;
+      text-shadow: 1px 1px 0 var(--p8-black);
+      white-space: nowrap;
+    }
+
+    .pico-window-counter {
+      flex: 0 0 auto;
+      color: var(--p8-lavender);
+      font-size: 8px;
+    }
+
+    .pico-window-body {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      align-items: center;
+      gap: 12px;
+      overflow: hidden;
+      padding: 18px;
+    }
+
+    .pico-nav-btn {
+      width: 58px;
+      min-height: 100px;
+      flex: 0 0 auto;
+      font-size: 18px;
+    }
+
+    .pico-nav-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.25;
+    }
+
+    .pico-photo-viewer-img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      flex: 1;
+      border: 2px solid var(--p8-dark-grey);
+      background: var(--p8-black);
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .pico-window-footer {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      border-top: 1px solid var(--p8-dark-grey);
+      background: var(--p8-black);
+      color: var(--p8-lavender);
+      font-size: 8px;
+    }
+
+    .pico-window-footer .kbd {
+      color: var(--p8-dark-grey);
+      text-align: right;
+    }
+
+    @keyframes pico-blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    @keyframes pico-fade-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 900px) {
+      .pico-main {
+        padding: 18px;
+      }
+
+      .pico-titlebar {
+        gap: 12px;
+      }
+
+      .pico-titlebar-sub {
+        max-width: 150px;
+        line-height: 1.8;
+      }
+
+      .pico-grid {
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      }
+
+      .pico-status-item {
+        padding-inline: 9px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      :root {
+        font-size: 11px;
+      }
+
+      .pico-app::before {
+        box-shadow: inset 0 0 0 2px var(--p8-dark-grey);
+      }
+
+      .pico-titlebar {
+        gap: 9px;
+        padding: 10px 13px;
+      }
+
+      .pico-titlebar-logo {
+        font-size: 14px;
+      }
+
+      .pico-titlebar-title {
+        font-size: 11px;
+        letter-spacing: 1px;
+        text-shadow: 1px 1px 0 var(--p8-black);
+      }
+
+      .pico-titlebar-sub {
+        max-width: 105px;
+        font-size: 7px;
+      }
+
+      .pico-toolbar {
+        gap: 6px;
+        padding: 8px 12px;
+      }
+
+      .pico-toolbar-label {
+        width: 100%;
+        font-size: 7px;
+      }
+
+      .pico-btn {
+        min-height: 30px;
+        padding: 6px 8px;
+        font-size: 7px;
+      }
+
+      .pico-main {
+        padding: 12px;
+      }
+
+      .intro-window {
+        grid-template-columns: 1fr;
+      }
+
+      .intro-copy {
+        padding: 17px;
+      }
+
+      .intro-photo {
+        min-height: auto;
+        border-top: 2px solid var(--p8-lavender);
+        border-left: 0;
+        padding: 12px;
+      }
+
+      .intro-photo img {
+        max-height: 240px;
+      }
+
+      .section-heading {
+        align-items: start;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .section-heading h2 {
+        font-size: 11px;
+      }
+
+      .section-heading p {
+        text-align: left;
+      }
+
+      .sensor-layout,
+      .flash-body {
+        grid-template-columns: 1fr;
+      }
+
+      .pico-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 11px;
+      }
+
+      .pico-photo-label {
+        font-size: 7px;
+      }
+
+      .pico-statusbar {
+        gap: 3px;
+        overflow-x: auto;
+        padding: 7px 10px;
+        white-space: nowrap;
+      }
+
+      .pico-status-item {
+        padding-inline: 7px;
+        font-size: 7px;
+      }
+
+      .pico-nav-btn {
+        display: none;
+      }
+
+      .pico-window {
+        border-width: 0;
+        box-shadow: none;
+      }
+
+      .pico-window-body {
+        justify-content: center;
+        padding: 9px;
+        touch-action: pan-y;
+      }
+
+      .pico-photo-viewer-img {
+        width: min(100%, 620px);
+      }
+
+      .pico-window-footer {
+        flex-wrap: wrap;
+        padding: 7px 9px;
+        font-size: 7px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .pico-titlebar-sub,
+      .pico-status-item:nth-child(3),
+      .pico-status-link {
+        display: none;
+      }
+
+      .pico-toolbar-label {
+        display: none;
+      }
+
+      .pico-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .pico-window-body {
+        padding: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="pico-app">
+    <header class="pico-titlebar">
+      <span class="pico-titlebar-logo" aria-hidden="true">▒▓░</span>
+      <span class="pico-titlebar-title">PIXEL CAMERA<span class="pico-cursor" aria-hidden="true">▌</span></span>
+      <span class="pico-titlebar-sub">LILYGO T-DISPLAY S3 PRO<br>CAMERA OS / V1.0</span>
+    </header>
+
+    <nav class="pico-toolbar" aria-label="Page sections">
+      <span class="pico-toolbar-label">CAMERA SYSTEM / NAVIGATE:</span>
+      <a class="pico-btn" href="#overview">OVERVIEW</a>
+      <a class="pico-btn" href="#features">FEATURES</a>
+      <a class="pico-btn" href="#sensors">SENSORS</a>
+      <a class="pico-btn" href="#photos">PHOTO ROLL</a>
+      <a class="pico-btn" href="#firmware">FIRMWARE</a>
+      <a class="pico-btn pico-btn-link" href="https://raulzanardo.github.io/bit-gallery/" target="_blank" rel="noopener noreferrer">BIT GALLERY ↗</a>
+    </nav>
+
+    <main class="pico-main" id="main-content">
+      <section class="pico-section" id="overview">
+        <div class="intro-window">
+          <div class="intro-copy">
+            <p class="eyebrow">POCKET CAMERA / PIXEL ART IMAGING SYSTEM</p>
+            <h1>MAKE EVERY FRAME A LITTLE STRANGER.</h1>
+            <p>A feature-rich digital camera for the LilyGo T-Display S3 Pro. Compose with a live viewfinder, add lo-fi effects in real time, and save the shot to microSD. Inspired by the charm of tiny, low-resolution cameras.</p>
+            <div class="intro-stats">
+              <span>LIVE VIEW</span>
+              <span>REAL-TIME FILTERS</span>
+              <span>PNG PHOTO ROLL</span>
+            </div>
+          </div>
+          <figure class="intro-photo">
+            <img src="images/camera_photo.png" alt="LilyGo T-Display S3 Pro with its camera module" fetchpriority="high">
+            <figcaption class="photo-caption">DEVICE: T-DISPLAY S3 PRO / SENSOR: OV3660</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pico-section" id="features">
+        <div class="section-heading">
+          <h2>CAMERA FEATURES</h2>
+          <p>LIVE IMAGE PIPELINE: FRAME → FILTER → DISPLAY → SD CARD</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-index">01 / VIEWFINDER</span>
+            <h3>LIVE PREVIEW + ZOOM</h3>
+            <p>HQVGA 240×176 preview with a live FPS counter. Tap to cycle through 1×, 2×, and 4× software zoom.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-index">02 / IMAGE LAB</span>
+            <h3>REAL-TIME FILTERS</h3>
+            <p>Pixelate, dither, palette-map, detect edges, or try CRT, multi-exposure, and chroma-aberration effects.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-index">03 / DARKROOM</span>
+            <h3>CAPTURE + GALLERY</h3>
+            <p>Save processed PNG photos to microSD. Browse captures on-device or mount the card over USB Mass Storage.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="pico-section" id="sensors">
+        <div class="section-heading">
+          <h2>SENSOR + HARDWARE INFO</h2>
+          <p>FOUR CAMERA SENSORS SUPPORTED</p>
+        </div>
+        <div class="sensor-layout">
+          <article class="info-panel">
+            <h3>SUPPORTED CAMERA MODULES</h3>
+            <p>Firmware includes support for the following sensors on the T-Display S3 Pro:</p>
+            <div class="sensor-list" aria-label="Supported camera sensors">
+              <span>OV3660</span>
+              <span>OV2640</span>
+              <span>OV5640</span>
+              <span>GC0308</span>
+            </div>
+            <p class="sensor-note">OV3660 is the development sensor. Exposure and gain controls are available on OV sensors; the stock GC0308 has limited sensor controls. Check module dimensions before swapping sensors.</p>
+          </article>
+          <article class="info-panel">
+            <h3>DEVICE SPECIFICATION</h3>
+            <dl class="spec-list">
+              <dt>BOARD</dt><dd>LilyGo T-Display S3 Pro</dd>
+              <dt>PROCESSOR</dt><dd>ESP32-S3 / 240 MHz</dd>
+              <dt>DISPLAY</dt><dd>222 × 480 IPS TFT</dd>
+              <dt>PREVIEW</dt><dd>HQVGA / RGB565</dd>
+              <dt>PHOTO STORAGE</dt><dd>microSD / PNG</dd>
+              <dt>MEMORY</dt><dd>16 MB flash / 8 MB PSRAM</dd>
+            </dl>
+          </article>
+        </div>
+      </section>
+
+      <section class="pico-section" id="photos">
+        <div class="section-heading">
+          <h2>CAMERA PHOTO ROLL</h2>
+          <p>SELECT A FRAME TO OPEN THE PIXEL VIEWER</p>
+        </div>
+        <div class="pico-grid" aria-label="Sample photos from the pixel camera">
+          <button class="pico-photo-card" type="button" data-photo-index="0" aria-label="Open sample photo 177">
+            <span class="pico-photo-frame">
+              <img class="pico-photo-img" src="images/photos/photo_177.png" alt="Sample camera photo 177" loading="lazy">
+              <span class="pico-photo-overlay" aria-hidden="true">⤢</span>
+            </span>
+            <span class="pico-photo-label">PHOTO_177.PNG</span>
+          </button>
+          <button class="pico-photo-card" type="button" data-photo-index="1" aria-label="Open sample photo 195">
+            <span class="pico-photo-frame">
+              <img class="pico-photo-img" src="images/photos/photo_195.png" alt="Sample camera photo 195" loading="lazy">
+              <span class="pico-photo-overlay" aria-hidden="true">⤢</span>
+            </span>
+            <span class="pico-photo-label">PHOTO_195.PNG</span>
+          </button>
+          <button class="pico-photo-card" type="button" data-photo-index="2" aria-label="Open sample photo 202">
+            <span class="pico-photo-frame">
+              <img class="pico-photo-img" src="images/photos/photo_202.png" alt="Sample camera photo 202" loading="lazy">
+              <span class="pico-photo-overlay" aria-hidden="true">⤢</span>
+            </span>
+            <span class="pico-photo-label">PHOTO_202.PNG</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="pico-section" id="firmware">
+        <div class="section-heading">
+          <h2>FIRMWARE INSTALLER</h2>
+          <p>BUILD OUTPUT → USB SERIAL → CAMERA</p>
+        </div>
+        <div class="flash-window">
+          <div class="flash-window-titlebar">
+            <span class="flash-title-icon" aria-hidden="true">●</span>
+            <span class="flash-window-title">INSTALL_CAMERA_FIRMWARE.BIN</span>
+            <span class="flash-window-version">ESP32-S3</span>
+          </div>
+          <div class="flash-body">
+            <div class="flash-instructions">
+              <h3>FLASH IN 3 STEPS</h3>
+              <ol>
+                <li>Build with PlatformIO so <code>build/firmware_latest.bin</code> exists.</li>
+                <li>Open this page over HTTPS or localhost in Chrome or Edge.</li>
+                <li>Connect the camera over USB, select its serial port, and start.</li>
+              </ol>
+              <p class="flash-message">This updates the application at <code>0x10000</code>, leaving the bootloader, partition table, and stored photos untouched. First-time installs require a PlatformIO serial upload.</p>
+            </div>
+            <div class="flash-console">
+              <code class="firmware-path">build/firmware_latest.bin</code>
+              <button class="pico-btn" id="reload-firmware" type="button">CHECK BUILT FIRMWARE</button>
+              <p id="firmware-status" role="status" aria-live="polite">CHECKING FIRMWARE FILE…</p>
+              <button class="pico-btn" id="flash" type="button" disabled>CONNECT + FLASH</button>
+              <progress id="flash-progress" max="100" value="0" aria-label="Firmware upload progress"></progress>
+              <pre id="flash-log" aria-label="Firmware upload log"></pre>
+              <p class="flash-footnote">WEB SERIAL REQUIRES CHROME / EDGE AND HTTPS OR LOCALHOST. FLASH TOOL LOADS FROM UNPKG.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pico-statusbar">
+      <span class="pico-status-item">PIXEL CAMERA / 4 SENSORS</span>
+      <span class="pico-status-item">240×176 PX</span>
+      <span class="pico-status-item">PNG</span>
+      <span class="pico-status-spacer"></span>
+      <a class="pico-status-item pico-status-link" href="https://raulzanardo.github.io/bit-gallery/" target="_blank" rel="noopener noreferrer">OPEN BIT GALLERY ↗</a>
+      <span class="pico-status-item highlight"><span class="pico-cursor" aria-hidden="true">●</span> READY</span>
+    </footer>
+  </div>
+
+  <div class="pico-lightbox" id="photo-lightbox" role="dialog" aria-modal="true" aria-label="Camera sample photo viewer" hidden>
+    <div class="pico-window">
+      <div class="pico-window-titlebar">
+        <div class="pico-window-controls">
+          <button class="pico-wbtn pico-wbtn-close" id="close-photo" type="button" aria-label="Close photo viewer">✕</button>
+        </div>
+        <div class="pico-window-title" id="viewer-title">PHOTO_177.PNG</div>
+        <div class="pico-window-counter" id="viewer-counter">1 / 3</div>
+      </div>
+      <div class="pico-window-body" id="viewer-touch-area">
+        <button class="pico-nav-btn" id="previous-photo" type="button" aria-label="Previous photo">◀</button>
+        <img class="pico-photo-viewer-img" id="viewer-image" src="images/photos/photo_177.png" alt="Sample camera photo 177">
+        <button class="pico-nav-btn" id="next-photo" type="button" aria-label="Next photo">▶</button>
+      </div>
+      <div class="pico-window-footer">
+        <span id="viewer-filename">PHOTO_177.PNG</span>
+        <span class="kbd">A / D OR ← / →: NAVIGATE · ESC: CLOSE</span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    const APP_OFFSET = 0x10000;
+    const APP_PARTITION_SIZE = 0x640000;
+    const FIRMWARE_URL = "build/firmware_latest.bin";
+    const photos = [
+      { src: "images/photos/photo_177.png", name: "PHOTO_177.PNG", alt: "Sample camera photo 177" },
+      { src: "images/photos/photo_195.png", name: "PHOTO_195.PNG", alt: "Sample camera photo 195" },
+      { src: "images/photos/photo_202.png", name: "PHOTO_202.PNG", alt: "Sample camera photo 202" },
+    ];
+
+    const flashButton = document.querySelector("#flash");
+    const reloadButton = document.querySelector("#reload-firmware");
+    const firmwareStatus = document.querySelector("#firmware-status");
+    const progress = document.querySelector("#flash-progress");
+    const log = document.querySelector("#flash-log");
+    const serialSupported = "serial" in navigator;
+    let firmwareData = null;
+    let flashing = false;
+
+    function updateFlashButtons() {
+      reloadButton.disabled = flashing;
+      flashButton.disabled = flashing || !serialSupported || !firmwareData;
+    }
+
+    function writeLog(message) {
+      log.textContent += `${message}\n`;
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function formatBytes(bytes) {
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MiB`;
+    }
+
+    async function loadFirmware() {
+      firmwareData = null;
+      updateFlashButtons();
+      firmwareStatus.textContent = "CHECKING FIRMWARE FILE…";
+      try {
+        const response = await fetch(FIRMWARE_URL, { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error(`Could not load ${FIRMWARE_URL} (HTTP ${response.status}).`);
+        }
+        const data = new Uint8Array(await response.arrayBuffer());
+        if (data.length === 0) {
+          throw new Error("Firmware image is empty. Build the project with PlatformIO first.");
+        }
+        if (data.length > APP_PARTITION_SIZE) {
+          throw new Error(`Firmware image exceeds the application partition (${formatBytes(data.length)}).`);
+        }
+        firmwareData = data;
+        firmwareStatus.textContent = `FIRMWARE READY / ${formatBytes(data.length)}`;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        firmwareStatus.textContent = `${message} BUILD THE PROJECT, THEN CHECK AGAIN.`;
+      }
+
+      if (!serialSupported) {
+        firmwareStatus.textContent += " WEB SERIAL IS UNAVAILABLE; USE CHROME OR EDGE OVER HTTPS OR LOCALHOST.";
+      }
+      updateFlashButtons();
+    }
+
+    reloadButton.addEventListener("click", loadFirmware);
+    loadFirmware();
+
+    flashButton.addEventListener("click", async () => {
+      if (!firmwareData || !serialSupported) {
+        return;
+      }
+
+      flashing = true;
+      updateFlashButtons();
+      progress.value = 0;
+      log.textContent = "";
+      let transport;
+
+      try {
+        const port = await navigator.serial.requestPort();
+        const { ESPLoader, Transport } = await import("https://unpkg.com/esptool-js@0.7.1/bundle.js");
+        transport = new Transport(port);
+        const terminal = {
+          clean() {},
+          writeLine(message) { writeLog(message); },
+          write(message) { writeLog(message); },
+        };
+        const loader = new ESPLoader({
+          transport,
+          baudrate: 115200,
+          terminal,
+          debugLogging: false,
+          serialOptions: { bufferSize: 65536 },
+        });
+
+        firmwareStatus.textContent = "CONNECTING TO CAMERA…";
+        const chipName = await loader.main();
+        if (!/ESP32-S3/i.test(chipName)) {
+          throw new Error(`Expected an ESP32-S3, but detected ${chipName}.`);
+        }
+        writeLog(`Connected to ${chipName}.`);
+        firmwareStatus.textContent = "UPLOADING APPLICATION FIRMWARE…";
+
+        await loader.writeFlash({
+          fileArray: [{ data: firmwareData, address: APP_OFFSET }],
+          flashMode: "keep",
+          flashFreq: "keep",
+          flashSize: "keep",
+          eraseAll: false,
+          compress: true,
+          reportProgress(_fileIndex, written, total) {
+            const percent = total ? Math.round((written / total) * 100) : 0;
+            progress.value = percent;
+            firmwareStatus.textContent = `UPLOADING FIRMWARE / ${percent}%`;
+          },
+        });
+
+        await loader.after("hard_reset");
+        progress.value = 100;
+        firmwareStatus.textContent = "FIRMWARE INSTALLED / CAMERA RESTARTING";
+        writeLog("Flash complete; device reset.");
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        firmwareStatus.textContent = `UPLOAD FAILED / ${message}`;
+        writeLog(`Error: ${message}`);
+      } finally {
+        if (transport) {
+          try {
+            await transport.disconnect();
+          } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
+            writeLog(`Serial disconnect error: ${message}`);
+          }
+        }
+        flashing = false;
+        updateFlashButtons();
+      }
+    });
+
+    const lightbox = document.querySelector("#photo-lightbox");
+    const viewerImage = document.querySelector("#viewer-image");
+    const viewerTitle = document.querySelector("#viewer-title");
+    const viewerFilename = document.querySelector("#viewer-filename");
+    const viewerCounter = document.querySelector("#viewer-counter");
+    const previousButton = document.querySelector("#previous-photo");
+    const nextButton = document.querySelector("#next-photo");
+    let selectedPhoto = null;
+    let touchStart = null;
+    let previouslyFocused = null;
+
+    function showPhoto(index) {
+      selectedPhoto = Math.max(0, Math.min(index, photos.length - 1));
+      const photo = photos[selectedPhoto];
+      viewerImage.src = photo.src;
+      viewerImage.alt = photo.alt;
+      viewerTitle.textContent = photo.name;
+      viewerFilename.textContent = photo.name;
+      viewerCounter.textContent = `${selectedPhoto + 1} / ${photos.length}`;
+      previousButton.disabled = selectedPhoto === 0;
+      nextButton.disabled = selectedPhoto === photos.length - 1;
+    }
+
+    function closePhotoViewer() {
+      lightbox.hidden = true;
+      selectedPhoto = null;
+      if (previouslyFocused instanceof HTMLElement) {
+        previouslyFocused.focus();
+      }
+    }
+
+    document.querySelectorAll(".pico-photo-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        previouslyFocused = card;
+        showPhoto(Number(card.dataset.photoIndex));
+        lightbox.hidden = false;
+        document.querySelector("#close-photo").focus();
+      });
+    });
+
+    document.querySelector("#close-photo").addEventListener("click", closePhotoViewer);
+    previousButton.addEventListener("click", () => showPhoto(selectedPhoto - 1));
+    nextButton.addEventListener("click", () => showPhoto(selectedPhoto + 1));
+    lightbox.addEventListener("click", (event) => {
+      if (event.target === lightbox) {
+        closePhotoViewer();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (selectedPhoto === null) {
+        return;
+      }
+      if (event.key === "Escape") {
+        closePhotoViewer();
+      } else if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") {
+        showPhoto(selectedPhoto + 1);
+      } else if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") {
+        showPhoto(selectedPhoto - 1);
+      }
+    });
+
+    const touchArea = document.querySelector("#viewer-touch-area");
+    touchArea.addEventListener("touchstart", (event) => {
+      if (event.touches.length === 1) {
+        touchStart = {
+          x: event.touches[0].clientX,
+          y: event.touches[0].clientY,
+        };
+      }
+    }, { passive: true });
+
+    touchArea.addEventListener("touchend", (event) => {
+      if (selectedPhoto === null || !touchStart || event.changedTouches.length !== 1) {
+        touchStart = null;
+        return;
+      }
+      const deltaX = event.changedTouches[0].clientX - touchStart.x;
+      const deltaY = event.changedTouches[0].clientY - touchStart.y;
+      touchStart = null;
+      if (Math.abs(deltaX) < 40 || Math.abs(deltaX) <= Math.abs(deltaY)) {
+        return;
+      }
+      showPhoto(selectedPhoto + (deltaX < 0 ? 1 : -1));
+    }, { passive: true });
+  </script>
+</body>
+</html>
