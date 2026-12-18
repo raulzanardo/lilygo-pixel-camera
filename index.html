@@ -1291,6 +1291,12 @@
         port = await navigator.serial.requestPort();
         const { ESPLoader, Transport } = await import("https://unpkg.com/esptool-js@0.7.1/bundle.js");
         transport = new Transport(port);
+        const disconnectTransport = transport.disconnect.bind(transport);
+        transport.disconnect = async () => {
+          if (port.readable || port.writable) {
+            await disconnectTransport();
+          }
+        };
         const terminal = {
           clean() {},
           writeLine(message) { writeLog(message); },
